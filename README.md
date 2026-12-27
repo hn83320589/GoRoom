@@ -1,10 +1,12 @@
 # GoRoom 圍棋社線上對弈室
 
+[![CI](https://github.com/hn83320589/GoRoom/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/hn83320589/GoRoom/actions/workflows/ci.yml)
+
 約 60 人的圍棋社，在聚會以外的日子用手機、平板或電腦下棋。伺服器負責規則、棋鐘與勝負，前端只負責顯示與操作。
 
 - 後端：.NET 11、ASP.NET Core SignalR、EF Core 11 + SQLite
 - 前端：Vue 3、TypeScript、Vite，棋盤以 SVG 自行繪製
-- 測試：xUnit、`FakeTimeProvider`、Vitest，共 244 個
+- 測試：xUnit、`FakeTimeProvider`、Vitest，共 256 個
 
 | 大廳 | 對局中 |
 |---|---|
@@ -168,6 +170,8 @@ stateDiagram-v2
 
 **重送**：每個操作都有 `requestId`。斷線時不知道上一手是否成功，前端會以相同編號重送；伺服器在寫入棋步的同一個交易內記錄編號，因此重複送達只執行一次。悔棋與重啟都不會清掉這份紀錄。
 
+**保存失敗**：操作視為沒有發生，還原到先前狀態並請使用者重試。上線與離線沒有人會重試，所以每次排定計時器時都會比對紀錄與實際連線，不一致就在 1 秒內重新校正。
+
 **重啟**：資料庫只記錄「經過多久」，不記錄「何時開始」，停機時間因此不會計入棋鐘與斷線時間。
 
 - 正常關閉時，在切斷連線之前先凍結並保存精確時間。
@@ -194,7 +198,7 @@ stateDiagram-v2
 | `Pass` | `gameId, requestId, turnId` | `CommandResult` |
 | `Resign`、`RequestUndo`、`ResumePlay` | `gameId, requestId` | `CommandResult` |
 | `RespondUndo` | `gameId, requestId, accept` | `CommandResult` |
-| `ToggleDead` | `gameId, requestId, point` | `CommandResult` |
+| `MarkDead` | `gameId, requestId, point, dead` | `CommandResult` |
 | `ConfirmScore` | `gameId, requestId, marksVersion` | `CommandResult` |
 
 `SendInvite` 的 `options`：
@@ -287,6 +291,8 @@ dotnet run -c Release --project tools/GoRoom.Bot -- --url http://localhost:5090 
 - 登入沒有嘗試次數限制，也沒有註冊、改密碼功能。
 - 登入 Cookie 的加密金鑰以明文存放在 `.data/keys`，啟動時會有一則對應的警告。請限制該目錄的存取權限。
 - 關閉網頁會立即偵測為斷線；訊號突然消失則要等心跳逾時，最多約晚 15 秒才開始計算 3 分鐘。
+- 伺服器重啟後棋鐘立即續走，沒有緩衝時間，而前端最久 3 秒才重試一次連線。最後一次讀秒只剩兩三秒的人，可能還沒連上就超時。
+- 資料庫持續無法寫入時，棋鐘與斷線時間仍會繼續計算。若有人在這段期間連回，而寫入直到原本的 3 分鐘期限過後才恢復，仍會判斷線負。
 - 未回應的約局只存在記憶體，伺服器重啟後失效。
 - 點目沒有時限。對方在線但遲遲不確認時，可選擇「繼續對局」讓棋鐘重新走動。
 - 死子由雙方自行標記，系統不判斷死活。
