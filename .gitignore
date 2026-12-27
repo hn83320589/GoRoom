@@ -13,6 +13,6 @@ coverage/
 *.db
 *.db-shm
 *.db-wal
-.data/
+.data*/
 keys/
 .playwright-mcp/
