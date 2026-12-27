@@ -72,6 +72,7 @@ web/                      Vue 3 + TypeScript + Vite
 | 資料存取 | EF Core 11 + SQLite，WAL 模式，寫入排隊 | SQLite 同時只允許一個寫入者，排隊可避免 `database is locked` |
 | 登入 | HttpOnly Cookie | 瀏覽器與 WebSocket 都會自動帶上，token 不會出現在網址。加密金鑰存檔，重啟後不會被登出 |
 | 密碼 | 內建 `PasswordHasher` | 不自行實作密碼學，也不必引入整套 Identity |
+| 登入次數限制 | 自行以帳號計算，5 分鐘 5 次失敗 | 內建的 rate limiter 不支援 `TimeProvider`，無法以假時鐘測試，也不能在登入成功後歸零 |
 | 棋盤 | SVG | 最多 361 子，效能足夠；縮放清晰，也容易以 Vitest 測試 |
 | 前端狀態 | Vue composables + vue-router | 只有登入、大廳、對局三塊狀態，不需要 Pinia |
 | 樣式 | 手寫 CSS | 不引入 UI 框架 |

@@ -17,7 +17,7 @@ public sealed class GoRoomDbContext(DbContextOptions<GoRoomDbContext> options) :
     {
         model.Entity<User>(user =>
         {
-            user.Property(u => u.UserName).HasMaxLength(32);
+            user.Property(u => u.UserName).HasMaxLength(User.MaxUserNameLength);
             user.Property(u => u.DisplayName).HasMaxLength(32);
             user.HasIndex(u => u.UserName).IsUnique();
         });

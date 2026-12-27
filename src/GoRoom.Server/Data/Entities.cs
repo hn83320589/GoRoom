@@ -4,6 +4,8 @@ namespace GoRoom.Server.Data;
 
 public sealed class User
 {
+    public const int MaxUserNameLength = 32;
+
     public int Id { get; set; }
     public required string UserName { get; set; }
     public required string DisplayName { get; set; }

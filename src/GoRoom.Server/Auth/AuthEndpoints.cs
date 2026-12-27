@@ -5,7 +5,6 @@ using GoRoom.Server.Data;
 using GoRoom.Server.Play;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
-using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
 namespace GoRoom.Server.Auth;
@@ -28,17 +27,34 @@ public static class AuthEndpoints
         LoginRequest request,
         HttpContext http,
         GoRoomDbContext db,
-        IPasswordHasher<User> hasher)
+        LoginThrottle throttle,
+        PasswordVerifier passwords)
     {
-        var user = await db.Users.SingleOrDefaultAsync(u => u.UserName == request.UserName);
-        if (user is null
-            || request.Password is null
-            || hasher.VerifyHashedPassword(user, user.PasswordHash, request.Password) == PasswordVerificationResult.Failed)
+        // 查詢帳號之前就能判定的錯誤，結果與帳號是否存在無關。
+        if (request.UserName is null or { Length: > User.MaxUserNameLength } || request.Password is null)
         {
-            return Results.Json(
-                new CommandResult(false, "InvalidLogin", "帳號或密碼不正確"),
-                statusCode: StatusCodes.Status401Unauthorized);
+            return InvalidLogin();
         }
+
+        if (!throttle.TryBegin(request.UserName, out var retryAfter))
+        {
+            http.Response.Headers.RetryAfter =
+                Math.Ceiling(retryAfter.Value.TotalSeconds).ToString(CultureInfo.InvariantCulture);
+            return Results.Json(
+                new CommandResult(
+                    false,
+                    "TooManyAttempts",
+                    $"登入失敗次數過多，請在 {Math.Ceiling(retryAfter.Value.TotalMinutes)} 分鐘後再試"),
+                statusCode: StatusCodes.Status429TooManyRequests);
+        }
+
+        var user = await db.Users.SingleOrDefaultAsync(u => u.UserName == request.UserName);
+        if (!passwords.Verify(user, request.Password) || user is null)
+        {
+            return InvalidLogin();
+        }
+
+        throttle.Reset(request.UserName);
 
         var identity = new ClaimsIdentity(
             [
@@ -49,4 +65,8 @@ public static class AuthEndpoints
         await http.SignInAsync(new ClaimsPrincipal(identity), new AuthenticationProperties { IsPersistent = true });
         return Results.Ok(user.ToDto());
     }
+
+    private static IResult InvalidLogin() => Results.Json(
+        new CommandResult(false, "InvalidLogin", "帳號或密碼不正確"),
+        statusCode: StatusCodes.Status401Unauthorized);
 }

@@ -48,6 +48,8 @@ services.AddDbContextFactory<GoRoomDbContext>(options =>
     options.UseSqlite($"Data Source={Path.Combine(storage, "goroom.db")}"));
 services.AddSingleton<GameStore>();
 services.AddSingleton<IPasswordHasher<User>, PasswordHasher<User>>();
+services.AddSingleton<LoginThrottle>();
+services.AddSingleton<PasswordVerifier>();
 services.AddTransient<DatabaseSeeder>();
 
 services.AddSingleton<MemberDirectory>();
