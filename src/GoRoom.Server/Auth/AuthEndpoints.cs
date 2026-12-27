@@ -32,6 +32,7 @@ public static class AuthEndpoints
     {
         var user = await db.Users.SingleOrDefaultAsync(u => u.UserName == request.UserName);
         if (user is null
+            || request.Password is null
             || hasher.VerifyHashedPassword(user, user.PasswordHash, request.Password) == PasswordVerificationResult.Failed)
         {
             return Results.Json(

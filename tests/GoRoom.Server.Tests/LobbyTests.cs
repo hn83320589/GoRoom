@@ -134,6 +134,9 @@ public class LobbyTests
         GoServer.Options(mainSeconds: -1),
         GoServer.Options(periods: 0),
         GoServer.Options(periodSeconds: 5),
+        GoServer.Options(color: (ColorChoice)99),
+        GoServer.Options() with { Time = null! },
+        null!,
     };
 
     [Theory]

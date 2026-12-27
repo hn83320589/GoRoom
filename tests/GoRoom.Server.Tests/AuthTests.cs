@@ -1,5 +1,6 @@
 using System.Net;
 using System.Net.Http.Json;
+using System.Text;
 using GoRoom.Contracts;
 using GoRoom.Server.Tests.Support;
 
@@ -27,6 +28,21 @@ public class AuthTests
         await using var server = GoServer.Start();
 
         var response = await server.CreateHttpClient().LoginAsync(userName, password);
+
+        Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
+    }
+
+    [Theory]
+    [InlineData("""{"userName":"lin"}""")]
+    [InlineData("""{"userName":"nobody"}""")]
+    [InlineData("""{"password":"goroom123"}""")]
+    public async Task 缺少欄位時不論帳號是否存在都回應401(string body)
+    {
+        await using var server = GoServer.Start();
+
+        var response = await server.CreateHttpClient().PostAsync(
+            "/api/auth/login",
+            new StringContent(body, Encoding.UTF8, "application/json"));
 
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
     }

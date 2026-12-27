@@ -9,8 +9,14 @@ public static class InviteRules
     private static readonly int[] BoardSizes = [9, 13, 19];
 
     /// <summary>條件不符時回傳說明，否則為 null。</summary>
-    public static string? Validate(InviteOptions options)
+    public static string? Validate(InviteOptions? options)
     {
+        // 內容來自用戶端的 JSON，型別上不可為 null 的欄位仍可能沒有給值。
+        if (options?.Time is null || !Enum.IsDefined(options.Color))
+        {
+            return "約局條件不完整或不正確";
+        }
+
         if (!BoardSizes.Contains(options.BoardSize))
         {
             return "棋盤只能選 9、13 或 19 路";
