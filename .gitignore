@@ -1,0 +1,18 @@
+bin/
+obj/
+TestResults/
+*.user
+.vs/
+.idea/
+.DS_Store
+node_modules/
+dist/
+*.tsbuildinfo
+coverage/
+# 執行期資料
+*.db
+*.db-shm
+*.db-wal
+.data/
+keys/
+.playwright-mcp/
