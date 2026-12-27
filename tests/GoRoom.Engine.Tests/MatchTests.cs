@@ -256,7 +256,7 @@ public class MatchTests
         Assert.Null(match.Confirm(Stone.Black, match.MarksVersion));
         Assert.True(match.HasConfirmed(Stone.Black));
 
-        Assert.Null(match.ToggleDead(0));
+        Assert.Null(match.MarkDead(0, true));
 
         Assert.False(match.HasConfirmed(Stone.Black));
         Assert.False(match.HasConfirmed(Stone.White));
@@ -269,7 +269,7 @@ public class MatchTests
         var match = NewScoringMatch();
         var seen = match.MarksVersion;
         Assert.Null(match.Confirm(Stone.Black, seen));
-        match.ToggleDead(0);
+        match.MarkDead(0, true);
         Assert.Null(match.Confirm(Stone.Black, match.MarksVersion));
 
         // 白方按下確認時，看到的還是更動前的標記。
@@ -298,19 +298,34 @@ public class MatchTests
         Pass(match);
         Pass(match);
 
-        match.ToggleDead(1);
+        match.MarkDead(1, true);
         Assert.Equal([0, 1], match.DeadStones.Order());
 
-        match.ToggleDead(0);
+        match.MarkDead(0, false);
         Assert.Empty(match.DeadStones);
-        Assert.Equal(MatchError.NoStoneThere, match.ToggleDead(80));
+        Assert.Equal(MatchError.NoStoneThere, match.MarkDead(80, true));
+    }
+
+    [Fact]
+    public void 重複標為相同狀態不會抵銷也不會取消確認()
+    {
+        var match = NewScoringMatch();
+        match.MarkDead(0, true);
+        match.Confirm(Stone.Black, match.MarksVersion);
+        var revision = match.Revision;
+
+        Assert.Null(match.MarkDead(0, true));
+
+        Assert.Equal([0], match.DeadStones);
+        Assert.True(match.HasConfirmed(Stone.Black));
+        Assert.Equal(revision, match.Revision);
     }
 
     [Fact]
     public void 繼續對局由輪到的一方接著下且標記清空()
     {
         var match = NewScoringMatch();
-        match.ToggleDead(0);
+        match.MarkDead(0, true);
         match.Confirm(Stone.Black, match.MarksVersion);
 
         Assert.Null(match.Resume());
@@ -507,7 +522,7 @@ public class MatchTests
     public void 還原後點目狀態相同()
     {
         var match = NewScoringMatch();
-        match.ToggleDead(0);
+        match.MarkDead(0, true);
         match.Confirm(Stone.Black, match.MarksVersion);
         var restored = Match.Restore(match.Export(), _time);
 

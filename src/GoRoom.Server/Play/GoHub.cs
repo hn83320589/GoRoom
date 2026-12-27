@@ -107,8 +107,8 @@ public sealed class GoHub(
     public Task<CommandResult> RespondUndo(Guid gameId, Guid requestId, bool accept) =>
         ExecuteAsync(gameId, requestId, (match, color) => match.RespondUndo(color, accept));
 
-    public Task<CommandResult> ToggleDead(Guid gameId, Guid requestId, int point) =>
-        ExecuteAsync(gameId, requestId, (match, _) => match.ToggleDead(point));
+    public Task<CommandResult> MarkDead(Guid gameId, Guid requestId, int point, bool dead) =>
+        ExecuteAsync(gameId, requestId, (match, _) => match.MarkDead(point, dead));
 
     public Task<CommandResult> ConfirmScore(Guid gameId, Guid requestId, long marksVersion) =>
         ExecuteAsync(gameId, requestId, (match, color) => match.Confirm(color, marksVersion));

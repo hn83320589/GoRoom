@@ -110,7 +110,7 @@ export function useGame(gameId: string) {
     resign: () => send('Resign'),
     requestUndo: () => send('RequestUndo'),
     respondUndo: (accept: boolean) => send('RespondUndo', accept),
-    toggleDead: (point: number) => send('ToggleDead', point),
+    markDead: (point: number, dead: boolean) => send('MarkDead', point, dead),
     confirmScore: () => send('ConfirmScore', game.value!.state.marksVersion),
     resume: () => send('ResumePlay'),
   }

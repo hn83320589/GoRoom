@@ -64,7 +64,7 @@ watch(() => state.value?.turnId, () => (preview.value = null))
 
 function pick(point: number): void {
   if (state.value?.phase === 'scoring') {
-    if (position.value?.cells[point] !== 'empty') void session.toggleDead(point)
+    if (position.value?.cells[point] !== 'empty') void session.markDead(point, !state.value.deadStones.includes(point))
     return
   }
   if (!myTurn.value) return

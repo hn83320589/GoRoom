@@ -30,7 +30,7 @@ classDiagram
       +long MarksVersion
       +Play() Pass() Resign()
       +RequestUndo() RespondUndo()
-      +ToggleDead() Confirm() Resume()
+      +MarkDead() Confirm() Resume()
       +SetConnected() 連線狀態
       +Settle() 結算逾時
       +UntilNextDeadline()
@@ -180,7 +180,7 @@ erDiagram
 | `JoinGame`／`LeaveGame` | 回傳依身分區分的快照 |
 | `Play`／`Pass` | `requestId`、`turnId` |
 | `RequestUndo`／`RespondUndo` | `requestId` |
-| `ToggleDead`／`ConfirmScore`／`ResumePlay` | `requestId`；確認時附 `marksVersion` |
+| `MarkDead`／`ConfirmScore`／`ResumePlay` | `requestId`；確認時附 `marksVersion` |
 | `Resign` | `requestId` |
 
 | 伺服器推送 | 對象 |

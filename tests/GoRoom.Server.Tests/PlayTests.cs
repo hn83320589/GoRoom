@@ -146,7 +146,7 @@ public class PlayTests
         await black.OkAsync("ConfirmScore", gameId, Guid.NewGuid(), seen);
         await white.WaitForStateAsync(state => state.Black.Confirmed);
 
-        await white.OkAsync("ToggleDead", gameId, Guid.NewGuid(), 0);
+        await white.OkAsync("MarkDead", gameId, Guid.NewGuid(), 0, true);
 
         var state = await black.WaitForStateAsync(s => s.DeadStones.Count == 1);
         Assert.False(state.Black.Confirmed || state.White.Confirmed);
@@ -155,6 +155,24 @@ public class PlayTests
 
         await black.OkAsync("ResumePlay", gameId, Guid.NewGuid());
         await white.WaitForStateAsync(s => s.Phase == MatchPhase.Playing && s.ToPlay == Stone.Black);
+    }
+
+    [Fact]
+    public async Task 雙方同時標記同一塊死子不會互相抵銷()
+    {
+        await using var server = GoServer.Start();
+        var (black, white, gameId) = await server.StartGameAsync();
+        await black.PlayAsync(gameId, 40);
+        await white.SyncWithAsync(black);
+        await white.PassAsync(gameId);
+        await black.SyncWithAsync(white);
+        await black.PassAsync(gameId);
+
+        await Task.WhenAll(
+            black.OkAsync("MarkDead", gameId, Guid.NewGuid(), 40, true),
+            white.OkAsync("MarkDead", gameId, Guid.NewGuid(), 40, true));
+
+        Assert.Equal([40], (await black.JoinAsync(gameId)).State.DeadStones);
     }
 
     [Fact]

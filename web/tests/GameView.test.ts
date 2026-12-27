@@ -11,7 +11,7 @@ const actions = {
   resign: vi.fn(async () => true),
   requestUndo: vi.fn(async () => true),
   respondUndo: vi.fn(async () => true),
-  toggleDead: vi.fn(async () => true),
+  markDead: vi.fn(async () => true),
   confirmScore: vi.fn(async () => true),
   resume: vi.fn(async () => true),
 }
@@ -96,11 +96,19 @@ describe('GameView', () => {
     const view = open(snapshot({ moves: [move(1, 40)], state: gameState({ phase: 'scoring' }) }))
 
     await view.get('[data-hit="0"]').trigger('click')
-    expect(actions.toggleDead).not.toHaveBeenCalled()
+    expect(actions.markDead).not.toHaveBeenCalled()
     await view.get('[data-hit="40"]').trigger('click')
 
-    expect(actions.toggleDead).toHaveBeenCalledWith(40)
+    expect(actions.markDead).toHaveBeenCalledWith(40, true)
     expect(actions.play).not.toHaveBeenCalled()
+  })
+
+  it('點已標記的死子會改回活子', async () => {
+    const view = open(snapshot({ moves: [move(1, 40)], state: gameState({ phase: 'scoring', deadStones: [40] }) }))
+
+    await view.get('[data-hit="40"]').trigger('click')
+
+    expect(actions.markDead).toHaveBeenCalledWith(40, false)
   })
 
   it('對手斷線時提示判負規則', () => {

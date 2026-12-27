@@ -241,7 +241,7 @@ public class ConnectionTests
         await white.PassAsync(gameId);
         await black.SyncWithAsync(white);
         await black.PassAsync(gameId);
-        await black.OkAsync("ToggleDead", gameId, Guid.NewGuid(), 40);
+        await black.OkAsync("MarkDead", gameId, Guid.NewGuid(), 40, true);
 
         await server.RestartAsync(downtime: TimeSpan.FromHours(1));
         var again = await server.ConnectAsync("chen");

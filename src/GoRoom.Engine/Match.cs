@@ -186,8 +186,11 @@ public sealed class Match
         return null;
     }
 
-    /// <summary>以整串相連的棋子為單位切換死活，並取消雙方的確認。</summary>
-    public MatchError? ToggleDead(int point)
+    /// <summary>
+    /// 以整串相連的棋子為單位標為死子或活子，並取消雙方的確認。
+    /// 指定結果而非切換，雙方同時點同一塊棋時才不會互相抵銷；已是該狀態時不算更動。
+    /// </summary>
+    public MatchError? MarkDead(int point, bool dead)
     {
         if (CheckPhase(MatchPhase.Scoring) is { } error)
         {
@@ -205,14 +208,19 @@ public sealed class Match
             return MatchError.NoStoneThere;
         }
 
-        var stones = board.ChainAt(point).Stones;
-        if (_dead.Contains(point))
+        if (_dead.Contains(point) == dead)
         {
-            _dead.ExceptWith(stones);
+            return null;
+        }
+
+        var stones = board.ChainAt(point).Stones;
+        if (dead)
+        {
+            _dead.UnionWith(stones);
         }
         else
         {
-            _dead.UnionWith(stones);
+            _dead.ExceptWith(stones);
         }
 
         MarksVersion++;
