@@ -1,2 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <ProjectReference Include="../GoRoom.Engine/GoRoom.Engine.csproj" />
+  </ItemGroup>
+
 </Project>

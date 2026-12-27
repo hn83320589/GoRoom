@@ -10,4 +10,10 @@
     <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="11.0.1" PrivateAssets="all" />
   </ItemGroup>
 
+  <ItemGroup>
+    <EmbeddedResource Include="Data/Seed/games.json" />
+    <Content Remove="Data/Seed/games.json" />
+    <InternalsVisibleTo Include="GoRoom.Server.Tests" />
+  </ItemGroup>
+
 </Project>
