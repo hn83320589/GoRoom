@@ -297,3 +297,7 @@ dotnet run -c Release --project tools/GoRoom.Bot -- --url http://localhost:5090 
 - 點目沒有時限。對方在線但遲遲不確認時，可選擇「繼續對局」讓棋鐘重新走動。
 - 死子由雙方自行標記，系統不判斷死活。
 - 規則採數子法與全局同形禁止，與日本規則的數目法結果可能相差一目。
+
+## 授權
+
+[MIT](LICENSE)
