@@ -99,6 +99,15 @@ describe('hub', () => {
     expect(fake.invoke.mock.calls[0]![2]).not.toBe(fake.invoke.mock.calls[1]![2])
   })
 
+  it('瀏覽器沒有 randomUUID 時（非 HTTPS 網址）仍產生有效的請求編號', async () => {
+    vi.stubGlobal('crypto', { getRandomValues: crypto.getRandomValues.bind(crypto) })
+    fake.invoke.mockResolvedValue({ ok: true, code: null, message: null })
+
+    await hub.command('Pass', 'game-1', 1).finally(() => vi.unstubAllGlobals())
+
+    expect(fake.invoke.mock.calls[0]![2]).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/)
+  })
+
   it('仍在線時的伺服器錯誤直接回報，不重送', async () => {
     fake.invoke.mockRejectedValue(new Error('伺服器錯誤'))
 
