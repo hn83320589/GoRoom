@@ -83,6 +83,10 @@ public class ConnectionTests
         var (black, white, gameId) = await server.StartGameAsync();
         await PlayKoAsync(server, black, white, gameId);
         server.Time.Advance(TimeSpan.FromSeconds(7.5));
+        await WaitForCheckpointAsync(server, gameId, TimeSpan.FromSeconds(6.5));
+
+        // 這 0.4 秒沒有跨過下一次每秒紀錄，只有關閉當下的保存才會記到。
+        server.Time.Advance(TimeSpan.FromSeconds(0.4));
         var before = await white.JoinAsync(gameId);
 
         await server.RestartAsync(downtime: TimeSpan.FromHours(8));

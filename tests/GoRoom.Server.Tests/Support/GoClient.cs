@@ -75,6 +75,9 @@ public sealed class GoClient : IAsyncDisposable
             .Build();
         var client = new GoClient(me!.Id, connection);
         await connection.StartAsync();
+
+        // StartAsync 在交握後就返回；第一個呼叫會等到伺服器處理完上線，之後才算真正在線。
+        await client.InvokeAsync<SessionDto>("GetSession");
         return client;
     }
 

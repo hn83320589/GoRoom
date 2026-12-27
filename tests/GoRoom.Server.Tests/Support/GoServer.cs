@@ -2,6 +2,7 @@ using System.Net.Http.Json;
 using GoRoom.Contracts;
 using GoRoom.Server.Data;
 using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Data.Sqlite;
@@ -144,6 +145,9 @@ public sealed class GoServer : IAsyncDisposable
             builder.ConfigureTestServices(services =>
             {
                 services.AddSingleton<TimeProvider>(Time);
+
+                // 測試不需要高強度雜湊，降低次數以縮短啟動時間。
+                services.Configure<PasswordHasherOptions>(options => options.IterationCount = 1_000);
                 services.AddSingleton<GameStore>(provider =>
                     ActivatorUtilities.CreateInstance<BreakableGameStore>(provider, this));
             });
