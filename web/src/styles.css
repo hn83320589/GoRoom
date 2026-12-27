@@ -1,0 +1,156 @@
+:root {
+  --slate: #e3e8e6;
+  --slate-deep: #cbd4d0;
+  --ink: #16201d;
+  --ink-soft: #4b5954;
+  --paper: #ffffff;
+  --kaya: #e0b567;
+  --kaya-line: #4a3714;
+  --green: #1d6154;
+  --green-deep: #134439;
+  --vermilion: #c2331d;
+
+  font-family: 'PingFang TC', 'Noto Sans TC', 'Microsoft JhengHei', system-ui, sans-serif;
+  /* 主要使用者包含長輩，基準字級比一般網站大。 */
+  font-size: 18px;
+  line-height: 1.55;
+  color: var(--ink);
+  background: var(--slate);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  -webkit-text-size-adjust: 100%;
+}
+
+h1,
+h2,
+h3,
+p,
+ul,
+ol {
+  margin: 0;
+  padding: 0;
+}
+
+ul,
+ol {
+  list-style: none;
+}
+
+h1 {
+  font-size: 1.6rem;
+  line-height: 1.25;
+}
+
+h2 {
+  font-size: 1.2rem;
+  line-height: 1.35;
+}
+
+a {
+  color: var(--green);
+}
+
+button,
+input,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 0.35rem 1.1rem;
+  border: 2px solid var(--green);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--green-deep);
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.button:hover:not(:disabled) {
+  background: rgb(29 97 84 / 0.1);
+}
+
+.button.primary {
+  background: var(--green);
+  color: var(--paper);
+}
+
+.button.primary:hover:not(:disabled) {
+  background: var(--green-deep);
+}
+
+.button.danger {
+  border-color: var(--vermilion);
+  color: var(--vermilion);
+}
+
+.button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+:focus-visible {
+  outline: 3px solid var(--vermilion);
+  outline-offset: 2px;
+}
+
+.page {
+  width: min(100%, 60rem);
+  margin: 0 auto;
+  padding: 1.25rem 1rem 3rem;
+}
+
+.field {
+  display: grid;
+  gap: 0.3rem;
+  font-weight: 600;
+}
+
+.field input,
+.field select {
+  min-height: 48px;
+  padding: 0 0.75rem;
+  border: 2px solid var(--ink-soft);
+  border-radius: 6px;
+  background: var(--paper);
+  font-weight: 400;
+}
+
+.error {
+  color: var(--vermilion);
+  font-weight: 600;
+}
+
+.soft {
+  color: var(--ink-soft);
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
