@@ -154,7 +154,8 @@ public sealed class GameRoom : IDisposable
     {
         try
         {
-            await RunInternalAsync(match => match.Settle());
+            // 校正連線狀況時會先結算時間。先前的連線變動若保存失敗，也在這裡補上。
+            await SyncPresenceAsync();
         }
         catch (Exception exception)
         {
@@ -268,7 +269,14 @@ public sealed class GameRoom : IDisposable
 
     private void ScheduleDeadline()
     {
-        if (_match.UntilNextDeadline() is not { } remaining)
+        var next = _match.UntilNextDeadline();
+        if (!PresenceIsRecorded() && !(next < RetryAfterFailure))
+        {
+            // 連線變動還沒存入（例如剛才保存失敗）。不可等到下一個截止點，否則在線的人會被判斷線負。
+            next = RetryAfterFailure;
+        }
+
+        if (next is not { } remaining)
         {
             _deadline.Change(Timeout.InfiniteTimeSpan, Timeout.InfiniteTimeSpan);
             return;
@@ -278,6 +286,10 @@ public sealed class GameRoom : IDisposable
         var milliseconds = Math.Max(0, Math.Ceiling(remaining.TotalMilliseconds));
         _deadline.Change(TimeSpan.FromMilliseconds(milliseconds), Timeout.InfiniteTimeSpan);
     }
+
+    private bool PresenceIsRecorded() =>
+        _match.IsConnected(Stone.Black) == _presence.IsOnline(Info.Black.Id)
+        && _match.IsConnected(Stone.White) == _presence.IsOnline(Info.White.Id);
 
     private static CommandResult ToResult(MatchError? error) =>
         error is { } value ? CommandErrors.From(value) : CommandResult.Success;

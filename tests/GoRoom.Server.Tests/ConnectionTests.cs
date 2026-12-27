@@ -76,6 +76,59 @@ public class ConnectionTests
         Assert.DoesNotContain(white.Received<GameEvent>(), change => !change.State.Black.Connected);
     }
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task 重連當下保存失敗仍會補記為在線(bool moveBeforeRetry)
+    {
+        await using var server = GoServer.Start();
+        var (black, white, gameId) = await server.StartGameAsync();
+        await white.DisposeAsync();
+        await black.WaitForStateAsync(state => !state.White.Connected);
+
+        server.StorageBroken = true;
+        var again = await server.ConnectAsync("chen");
+        Assert.Equal(1, server.FailedSaves);
+        server.StorageBroken = false;
+        if (moveBeforeRetry)
+        {
+            // 重試之前就有人成功落子，不可因此取消重試。
+            await black.PlayAsync(gameId, 40);
+        }
+
+        server.Time.Advance(TimeSpan.FromSeconds(1));
+        await black.WaitForStateAsync(state => state.White.Connected);
+        server.Time.Advance(TimeSpan.FromMinutes(4));
+
+        Assert.Null((await again.JoinAsync(gameId)).State.Result);
+    }
+
+    [Fact]
+    public async Task 斷線當下保存失敗仍會補記並判負()
+    {
+        await using var server = GoServer.Start();
+        var (black, white, gameId) = await server.StartGameAsync();
+
+        server.StorageBroken = true;
+        await white.DisposeAsync();
+        for (var attempt = 0; attempt < 500 && server.FailedSaves == 0; attempt++)
+        {
+            await Task.Delay(10);
+        }
+
+        // 讀取快照會等到失敗的操作處理完畢。
+        Assert.True((await black.JoinAsync(gameId)).State.White.Connected);
+        server.StorageBroken = false;
+
+        server.Time.Advance(TimeSpan.FromSeconds(1));
+        await black.WaitForStateAsync(state => !state.White.Connected);
+        server.Time.Advance(TimeSpan.FromMinutes(3));
+
+        Assert.Equal(
+            new ResultDto(Stone.Black, EndReason.Disconnect, null, null, null),
+            await black.WaitForResultAsync());
+    }
+
     [Fact]
     public async Task 正常重啟後盤面手順與剩餘時間正確()
     {

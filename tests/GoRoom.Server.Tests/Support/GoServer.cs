@@ -33,7 +33,16 @@ public sealed class GoServer : IAsyncDisposable
     /// <summary>為 true 時，保存對局會失敗。</summary>
     public bool StorageBroken { get; set; }
 
+    /// <summary>因 <see cref="StorageBroken"/> 而失敗的保存次數。</summary>
+    public int FailedSaves { get; private set; }
+
     public IServiceProvider Services => _factory.Services;
+
+    internal IOException FailSave()
+    {
+        FailedSaves++;
+        return new IOException("模擬磁碟寫入失敗");
+    }
 
     public static GoServer Start() => new(
         Directory.CreateTempSubdirectory("goroom-test-").FullName,
@@ -166,7 +175,7 @@ public sealed class BreakableGameStore(
         GoRoom.Engine.MatchState state,
         RequestKey? request) =>
         server.StorageBroken
-            ? throw new IOException("模擬磁碟寫入失敗")
+            ? throw server.FailSave()
             : base.SaveAsync(id, previousMoveCount, state, request);
 }
 
